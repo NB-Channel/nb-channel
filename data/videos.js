@@ -1,26 +1,6 @@
 // data/videos.js
 window.VIDEOS = /*<VIDEOS>*/[
     {
-        "bvid": "BV1WGxW6kEdD",
-        "title": "小小炸弹",
-        "cover": "https://i2.hdslb.com/bfs/archive/e7c0cc5acf071dac7037dee6d00613ca9732616f.jpg",
-        "play": "1100",
-        "duration": "00:39",
-        "pubdate": 1793497913,
-        "category_key": "其他",
-        "category_name": "《其他》"
-    },
-    {
-        "bvid": "BV1wWJa61ERh",
-        "title": "【神人以待】《 鹰 警 进 小 学 》.exe#EP03",
-        "cover": "https://i0.hdslb.com/bfs/archive/de79908c23f0d931186ab25e1b4c00191d2a07bd.jpg",
-        "play": "2107",
-        "duration": "07:31",
-        "pubdate": 1792210327,
-        "category_key": "其他",
-        "category_name": "《其他》"
-    },
-    {
         "bvid": "BV1Nr3i63ENL",
         "title": "《 行 星 发 动 机 》",
         "cover": "https://i1.hdslb.com/bfs/archive/7fc0a17bb56a553d152776e86ea34e604b9fdbf6.jpg",
@@ -34,7 +14,7 @@ window.VIDEOS = /*<VIDEOS>*/[
         "bvid": "BV1zJ376kENb",
         "title": "《 炸 弹 》",
         "cover": "https://i0.hdslb.com/bfs/archive/9ad74a4776aac3a7c1461c9fd806d081ab725c6c.jpg",
-        "play": "8.4万",
+        "play": "8.5万",
         "duration": "1:41",
         "pubdate": 1785038050,
         "category_key": "产品",
@@ -54,7 +34,7 @@ window.VIDEOS = /*<VIDEOS>*/[
         "bvid": "BV1v8AfzmE9o",
         "title": "《 官 网 0 . 2 . 5 》",
         "cover": "https://i1.hdslb.com/bfs/archive/ed50fccde58ca8466a6dbaef022424c94222a84d.jpg",
-        "play": "7659",
+        "play": "7660",
         "duration": "4:32",
         "pubdate": 1772545041,
         "category_key": "官网",
@@ -101,26 +81,6 @@ window.VIDEOS = /*<VIDEOS>*/[
         "category_name": "《官网》"
     },
     {
-        "bvid": "BV1CfcqzhEkU",
-        "title": "⚡ N B 不 妙 曲 ⚡",
-        "cover": "https://i0.hdslb.com/bfs/archive/5e3124312a620a2ca534552b47f9c488ff09b423.jpg",
-        "play": "1.3万",
-        "duration": "02:48",
-        "pubdate": 1770900917,
-        "category_key": "其他",
-        "category_name": "《其他》"
-    },
-    {
-        "bvid": "BV16gcbzAE5R",
-        "title": "《 假 如 N B 实 验 室 有 加 载 动 画 》",
-        "cover": "https://i2.hdslb.com/bfs/archive/0576171bbe8f4fd9e366d4d0b19a99a6cd2f979c.jpg",
-        "play": "1.3万",
-        "duration": "00:33",
-        "pubdate": 1770820996,
-        "category_key": "其他",
-        "category_name": "《其他》"
-    },
-    {
         "bvid": "BV1D5zXBcECp",
         "title": "《 3 0 0 V 电 池 》",
         "cover": "https://i0.hdslb.com/bfs/archive/2e0b55ba1f902deed1b1706f2ef7cd00490d6354.jpg",
@@ -144,7 +104,7 @@ window.VIDEOS = /*<VIDEOS>*/[
         "bvid": "BV1z8WfzgEr2",
         "title": "《 救 人 5 . 0 》",
         "cover": "https://i0.hdslb.com/bfs/archive/376b34e5ec23597e6649d7ac4e22314d75322f5b.jpg",
-        "play": "8659",
+        "play": "8662",
         "duration": "3:49",
         "pubdate": 1760833254,
         "category_key": "救人",
@@ -169,26 +129,6 @@ window.VIDEOS = /*<VIDEOS>*/[
         "pubdate": 1759921312,
         "category_key": "化学",
         "category_name": "《逝验室·化学》"
-    },
-    {
-        "bvid": "BV1WytCzJEZd",
-        "title": "你还没有过IDM这种变态的下载器？？？",
-        "cover": "https://i0.hdslb.com/bfs/archive/0dbcccb1de09135ccc3de14a19663869570dfcac.jpg",
-        "play": "6894",
-        "duration": "07:58",
-        "pubdate": 1754626865,
-        "category_key": "其他",
-        "category_name": "《其他》"
-    },
-    {
-        "bvid": "BV17gTRzSEDL",
-        "title": "《 美 式 居 合 》",
-        "cover": "https://i0.hdslb.com/bfs/archive/19ac70b1dfb404a212fdef7f636cc9dda7b3f934.jpg",
-        "play": "4586",
-        "duration": "15:55",
-        "pubdate": 1749391294,
-        "category_key": "其他",
-        "category_name": "《其他》"
     },
     {
         "bvid": "BV1YXEuzCEPS",
@@ -224,7 +164,7 @@ window.VIDEOS = /*<VIDEOS>*/[
         "bvid": "BV1BbRYYeEVG",
         "title": "《 加 钠 · 魔 铜 降 世 》",
         "cover": "https://i0.hdslb.com/bfs/archive/fed19300b4e6f86953319ec59cbd6365b8bba08e.jpg",
-        "play": "58.6万",
+        "play": "58.7万",
         "duration": "2:26",
         "pubdate": 1741528284,
         "category_key": "化学",
@@ -324,7 +264,7 @@ window.VIDEOS = /*<VIDEOS>*/[
         "bvid": "BV1BkNNe7Etf",
         "title": "《 逝 验 室 爆 炸 逝 件 》",
         "cover": "https://i1.hdslb.com/bfs/archive/1deef49ba2057ec16c0f7a330c98159bc588e686.jpg",
-        "play": "2.9万",
+        "play": "3.0万",
         "duration": "6:01",
         "pubdate": 1738933013,
         "category_key": "化学",
