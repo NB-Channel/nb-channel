@@ -1083,18 +1083,6 @@ html { -webkit-text-size-adjust: 100%; }
     </div>
 </div>
 
-<div id="register-modal" class="modal">
-    <div class="modal-content">
-        <h3>注册</h3>
-        <input type="text" id="reg-username" placeholder="用户名（1-20字）" maxlength="20">
-        <input type="password" id="reg-password" placeholder="密码">
-        <input type="password" id="reg-password2" placeholder="确认密码">
-        <div id="register-error" class="error"></div>
-        <button id="do-register">注册</button>
-        <button id="close-register">取消</button>
-    </div>
-</div>
-
 <div id="message-modal" class="modal message-modal">
     <div class="modal-content">        <h3 id="message-title">提示</h3>
         <p id="message-text"></p>
@@ -2592,58 +2580,11 @@ html { -webkit-text-size-adjust: 100%; }
         }
     }
 
-    async function getClientIP() {
-        const services = [
-            'https://icanhazip.com',
-            'https://api.ipify.org?format=text'
-        ];
-        for (const url of services) {
-            try {
-                const response = await fetch(url);
-                if (response.ok) {
-                    const ip = await response.text();
-                    return ip.trim();
-                }
-            } catch (e) {
-                console.warn(`IP service ${url} failed:`, e);
-            }
-        }
-        throw new Error('无法获取IP地址');
-    }
-
-    async function register(username, password, password2) {
-        if (password !== password2) throw new Error('两次输入的密码不一致');
-        if (password.length < 4) throw new Error('密码长度至少4位');
-
-        let ip = null;
-        try {
-            ip = await getClientIP();
-            if (!ip) throw new Error('无法获取IP');
-        } catch (err) {
-            console.error('获取IP失败，拒绝注册', err);
-            throw new Error('无法验证注册限制，请稍后重试或联系管理员');
-        }
-
-        const { data: canReg, error: checkError } = await supabaseClient.rpc('can_register', { ip });
-        if (checkError) {
-            console.error('检查注册限制失败', checkError);
-            throw new Error('无法验证注册限制，请稍后重试');
-        }
-        if (!canReg) throw new Error('您的IP今日注册次数已达上限（3次），请明天再试');
-
-        const { data: userId, error: regError } = await supabaseClient.rpc('register_user', {
-            input_username: username,
-            input_password: password
-        });
-        if (regError) throw new Error(regError.message);
-        if (!userId) throw new Error('用户名已存在');
-
-        const { error: recordError } = await supabaseClient.rpc('record_registration', { ip });
-        if (recordError) {
-            console.error('记录注册失败', recordError);
-        }
-        return userId;
-    }
+    // 就地注册已移除（2026-12-11）。
+    // 原来的 register() 调用 register_user(用户名, 密码) —— 参数里没有邮箱，
+    // 所以「邮箱后缀白名单 + 一次性邮箱黑名单」三层校验对它完全不生效，
+    // 是一条绕过注册限制的通道。注册现统一由 login-Beta.html 的
+    // register_finish(邮箱 + 验证码) 完成。
 
     // ⚠️ 已废弃:原来这里直接调 login_user2(只要用户名+密码就签发登录令牌),
     // 等于绕过邮箱验证码,与主登录页的安全级别不一致,已停用。
@@ -2779,11 +2720,9 @@ html { -webkit-text-size-adjust: 100%; }
 
     // 弹窗绑定
     const loginModal = document.getElementById('login-modal');
-    const registerModal = document.getElementById('register-modal');
 
     // 登录/注册弹窗的"取消"按钮关闭弹窗
     document.getElementById('close-login').onclick = () => { loginModal.style.display = 'none'; };
-    document.getElementById('close-register').onclick = () => { registerModal.style.display = 'none'; };
 
     // 登录统一走登录页(必须邮箱验证码),这里不再做就地密码登录:
     // 之前这里直接调 login_user2 只需用户名+密码就签发登录令牌,等于绕过了邮箱验证码,
@@ -2792,32 +2731,10 @@ html { -webkit-text-size-adjust: 100%; }
         location.href = 'login-Beta.html?redirect=' + encodeURIComponent(location.href);
     };
 
-    document.getElementById('do-register').onclick = async () => {
-        // 注册统一走新版流程(必须邮箱验证码),直接跳转登录页的注册入口
-        location.href = 'login-Beta.html?register=1&redirect=' + encodeURIComponent(location.href);
-        return;
-        // 清洗零宽字符（防伪装同名）
-        const username = document.getElementById('reg-username').value.trim().replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '').trim();
-        // 用户名只能包含中文、字母、数字和常用符号
-        if (!/^[\u4e00-\u9fa5a-zA-Z0-9_.+~!?,:;#%^*()\[\]=★☆♪♫♥❤✿❀※·×÷±≈≠≤≥∞°←→↑↓▲△▼▽●○◆◇■□-]+$/.test(username)) {
-            document.getElementById('register-error').innerText = '用户名只能包含中文、字母、数字和常用符号';
-            return;
-        }
-        const password = document.getElementById('reg-password').value;
-        const password2 = document.getElementById('reg-password2').value;
-        const errorDiv = document.getElementById('register-error');
-        if (!username || !password) {
-            errorDiv.innerText = '请填写完整信息';
-            return;
-        }
-        try {
-            await register(username, password, password2);
-            registerModal.style.display = 'none';
-            showMessage('提示', '注册成功！请登录');
-        } catch (err) {
-            errorDiv.innerText = err.message;
-        }
-    };
+    // 注册入口已移除（2026-12-11）：本页不再提供就地注册。
+    // 原 do-register 里那段调 register_user(用户名, 密码) 的代码不需要邮箱，
+    // 是绕过邮箱后缀白名单的通道（V1.5.2 的三层校验只作用于邮箱字段）。
+    // 注册统一由 login-Beta.html 的 register_finish（邮箱 + 验证码）完成。
 
     // ========== 公告栏（内容在 admin_config 表，key=announcement） ==========
     async function fetchAnnouncement() {
