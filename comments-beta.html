@@ -2296,7 +2296,10 @@
         var msg = '你已被' + by + '禁言至 ' + fmt(MUTED_UNTIL) + '，期间不能发评论或回复。' +
                   '（见「用户守则」，有异议可在反馈区申诉）';
         var b = banner();
-        b.textContent = '🔇 ' + msg;
+        var full = '🔇 ' + msg;
+        // ⚠️ 必须「值不同才写」：下面的 MutationObserver 监视 document.body 的 childList，
+        //    无条件改 textContent 会触发观察器 → lock() → 再改 → 无限循环，页面直接卡死。
+        if (b.textContent !== full) b.textContent = full;
 
         // 主评论框
         var ta = document.getElementById('comment-text');
