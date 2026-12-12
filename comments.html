@@ -1727,7 +1727,11 @@
         var u = null;
         try { u = JSON.parse(localStorage.getItem('nb_user') || 'null'); } catch (e) {}
         if (!u || !u.id) return;
-        var sb = window.supabaseClient || window.sbClient ||
+        var sb = null;
+        // ⚠️ 本页的 client 是 const supabaseClient（脚本作用域），不在 window 上，
+        //    老代码只查 window.* 永远拿不到 → 禁言横幅从来没生效过。
+        try { sb = (typeof supabaseClient !== 'undefined' && supabaseClient) || null; } catch (e) {}
+        if (!sb) sb = window.supabaseClient || window.sbClient ||
                  (window.supabase && window.SB_URL && window.supabase.createClient(window.SB_URL, window.SB_KEY));
         if (!sb) return;
         // ⚠️ muted_until 对 anon 是 401，直接读 profiles 会静默失败（横幅从来没出来过）。
