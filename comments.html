@@ -1693,7 +1693,8 @@
     }
 
     function lock() {
-        var msg = '你已被禁言至 ' + fmt(MUTED_UNTIL) + '，期间不能发评论或回复。' +
+        var by = window.__nbMutedBy ? '【' + window.__nbMutedBy + '】' : '';
+        var msg = '你已被' + by + '禁言至 ' + fmt(MUTED_UNTIL) + '，期间不能发评论或回复。' +
                   '（见「用户守则」，有异议可在反馈区申诉）';
         var b = banner();
         b.textContent = '🔇 ' + msg;
@@ -1729,13 +1730,19 @@
         var sb = window.supabaseClient || window.sbClient ||
                  (window.supabase && window.SB_URL && window.supabase.createClient(window.SB_URL, window.SB_KEY));
         if (!sb) return;
-        sb.from('profiles').select('muted_until, is_banned').eq('id', u.id).maybeSingle()
+        // ⚠️ muted_until 对 anon 是 401，直接读 profiles 会静默失败（横幅从来没出来过）。
+        // 改为走带会话校验的 RPC，同时拿到「谁禁的言」。
+        var tok = null;
+        try { tok = localStorage.getItem('nb_session'); } catch (e) {}
+        if (!tok) return;
+        sb.rpc('get_my_mute_state', { p_user_id: u.id, p_session: tok })
           .then(function (r) {
               var p = r && r.data;
-              if (!p) return;
+              if (!p || !p.ok) return;
               if (p.is_banned) return;                 // 封号另有处理
               if (p.muted_until && new Date(p.muted_until) > new Date()) {
                   MUTED_UNTIL = p.muted_until;
+                  window.__nbMutedBy = p.muted_by_label || '';
                   lock();
                   // 回复框是动态插进来的，用观察器持续锁
                   var mo = new MutationObserver(function () { lock(); });
