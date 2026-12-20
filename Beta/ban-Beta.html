@@ -1356,7 +1356,37 @@ html.dark .bn-case.bn-case-ban { background: rgba(229,72,77,.10); }
         <button class="bn-cat" data-cat="小NB系列">小NB系列账号</button>
     </div>
 
-            <div class="bn-case bn-case-ban" data-cat="涉政 小NB系列">
+            <div class="bn-case bn-case-ban" data-cat="辱骂 小NB系列">
+        <div class="bn-case-head">
+            <span class="bn-case-ico">🚫</span>
+            <span class="bn-case-ava bn-case-ava-txt" data-uname="傻包">傻</span>
+            <div>
+                <div class="bn-case-name">傻包（小NB）</div>
+                <div class="bn-case-date">公示日期 2026-12-20</div>
+            </div>
+            <span class="bn-case-tag">已永久封禁</span>
+        </div>
+        <ul class="bn-case-list">
+            <li><b>违规行为</b>2026-12-20 凌晨 01:40~03:50 集中发布 <b>48 条</b>评论：连续公开他人身份证号实施<b>开盒</b>，并发出「我会打死你的」「祝所有开盒的人死」等人身威胁，另有「这是你浮木」等辱骂</li>
+            <li><b>身份自认</b>简介写「l=小NB」；12-13 称「小NB复活成功！」；12-20 自称「我的账号叫生僻字㐂」——该 B 站号已由官方确认系小NB</li>
+            <li><b>IP 对应</b>85 条评论中 81 条来自 <b>120.242.190.61</b>，与 2026-12-11 永久封禁的「小NB已复活」<b>完全同一 IP</b>；另 4 条 120.242.178.236</li>
+            <li><b>处理结果</b>永久封禁 2026-12-20；<b>4 条含身份证号的评论已删除</b>；85 条评论、1 件作品（#373「来自」）原始数据已入证据表，账号仅保留基本信息留档</li>
+        </ul>
+        <div class="bn-case-ev">
+            <div class="bn-ev-title">📎 证据（评论编号可查，原始数据已入证据表）</div>
+            <ul class="bn-ev-list">
+                <li><span class="bn-ev-meta">#11979 · 12-20 01:40</span>公开他人身份证号（已删）</li>
+                <li><span class="bn-ev-meta">#11983 / #11985 / #11987 · 12-20 01:46</span>同一身份证号连发 3 遍（已删）</li>
+                <li><span class="bn-ev-meta">#12008 · 12-20 03:05</span>「我的账号叫生僻字㐂 如果我加了，我会打死你的」</li>
+                <li><span class="bn-ev-meta">#12040 · 12-20 03:36</span>「祝所有开盒的人死！」</li>
+                <li><span class="bn-ev-meta">#11699 · 12-13</span>「小NB复活成功！！！！！！！」</li>
+                <li><span class="bn-ev-meta">注册</span>2026-10-27 12:30；评论 85 条</li>
+                <li><span class="bn-ev-meta">IP</span>120.242.190.61（81 条）/ 120.242.178.236（4 条）</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="bn-case bn-case-ban" data-cat="涉政 小NB系列">
         <div class="bn-case-head">
             <span class="bn-case-ico">🚫</span>
             <span class="bn-case-ava bn-case-ava-txt" data-uname="小NB已复活">复</span>
@@ -2116,7 +2146,7 @@ function avatarHtml(u) {
 }
 // 已在"重大案例"里单独公示的账号,名单里不再重复
 var EXCLUDE_NAMES = ['小NB官号', '小NB2', '小NB3', '蓝色大肥鱼', '豆包',
-                     '小NB已复活', '上弦月萝影', '曼波'];
+                     '小NB已复活', '上弦月萝影', '曼波', '傻包'];
 function renderEmpty() {
     document.getElementById('bnCount').innerText = '';
     document.getElementById('bnBody').innerHTML =
