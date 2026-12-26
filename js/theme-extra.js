@@ -175,19 +175,16 @@
         '  .nb-brush-seal{opacity:1;transform:scale(1) rotate(-8deg);animation:none;}',
         '}'
         ,
-        /* ---------- 👹 打年兽 ---------- */
-        '.nb-nian{padding:16px 18px;}',
-        '.nb-nian-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:.85rem;margin-bottom:10px;}',
-        '.nb-nian-bar b{font-size:1.05rem;}',
-        '.nb-nian-go{margin-left:auto;padding:7px 18px;border-radius:999px;border:none;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#ffd479,#f2a03d);color:#7a1c10;}',
-        '.nb-nian-arena{position:relative;height:210px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,rgba(255,210,140,.10),rgba(255,120,60,.06));border:1px solid rgba(255,205,130,.35);}',
-        '.nb-nian-mob{position:absolute;font-size:44px;line-height:1;cursor:pointer;user-select:none;transition:transform .12s;animation:nb-nian-in .18s ease-out;}',
-        '.nb-nian-mob:hover{transform:scale(1.08);}',
-        '.nb-nian-mob.hit{animation:nb-nian-hit .3s forwards;}',
-        '@keyframes nb-nian-in{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}',
-        '@keyframes nb-nian-hit{to{transform:scale(1.6) translateY(-18px);opacity:0}}',
-        '.nb-nian-msg{font-size:.8rem;opacity:.85;margin-top:8px;}',
-        '@media (max-width:640px){.nb-nian{padding:14px;}.nb-nian-arena{height:170px;}.nb-nian-mob{font-size:36px;}}',
+        /* ---------- 🎆 焰色反应烟花 ---------- */
+        '.nb-fl{padding:14px 16px;}',
+        '.nb-fl-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}',
+        '.nb-fl-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:.82rem;}',
+        '.nb-fl-btn:hover{border-color:var(--brand);}',
+        '.nb-fl-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;}',
+        '.nb-fl-stage{position:relative;height:190px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 120% at 50% 100%, rgba(20,6,10,.55), rgba(20,6,10,.18));border:1px solid rgba(255,205,130,.28);}',
+        '.nb-fl-stage canvas{display:block;width:100%;height:100%;}',
+        '.nb-fl-info{font-size:.8rem;opacity:.85;margin-top:8px;min-height:1.2em;}',
+        '@media (max-width:640px){.nb-fl-stage{height:160px;}}',
         ''
     ].join('\n');
 
@@ -789,100 +786,105 @@
        ============================================================ */
 
     /* ============================================================
-       👹 打年兽（春节）—— 30 秒，点中加分，最高分记住
+       🎆 焰色反应烟花（春节）—— 选金属盐，炸出对应的颜色
        ============================================================ */
-    var NIAN = {
+    var FLAME_FX = {
         mount: function (box) {
-            var KEY = 'nb_nian_best';
-            var best = 0;
-            try { best = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
+            var LIST = [
+                { sym: 'Na', name: '钠', color: '#ffd54a', note: '耀眼金黄 · 烟花里最常见的黄色' },
+                { sym: 'K',  name: '钾', color: '#b07cff', note: '淡紫 · 要通过蓝色钴玻璃才看得清' },
+                { sym: 'Cu', name: '铜', color: '#3ddc84', note: '翠绿 · 铜的化合物烧出来是绿色' },
+                { sym: 'Sr', name: '锶', color: '#ff5a5a', note: '鲜红 · 红色烟花的主力' },
+                { sym: 'Ba', name: '钡', color: '#c6f36b', note: '黄绿 · 绿色烟花里常见' },
+                { sym: 'Li', name: '锂', color: '#ff4f9a', note: '洋红 · 锂盐的招牌颜色' },
+                { sym: 'Ca', name: '钙', color: '#ff8a3d', note: '砖红 · 偏橙的红' }
+            ];
 
             box.innerHTML =
-                '<div class="nb-nian">' +
-                  '<div class="nb-nian-bar">' +
-                    '<span>得分 <b data-sc>0</b></span>' +
-                    '<span>时间 <b data-tm>30</b>s</span>' +
-                    '<span>最高 <b data-bs>' + best + '</b></span>' +
-                    '<button class="nb-nian-go" data-go>开始</button>' +
-                  '</div>' +
-                  '<div class="nb-nian-arena" data-arena></div>' +
-                  '<div class="nb-nian-msg" data-msg>30 秒内点年兽，点中 +1</div>' +
+                '<div class="nb-fl">' +
+                  '<div class="nb-fl-btns" data-btns></div>' +
+                  '<div class="nb-fl-stage"><canvas data-cv></canvas></div>' +
+                  '<div class="nb-fl-info" data-info>选一种金属盐，看它烧出什么颜色</div>' +
                 '</div>';
 
-            var scEl = box.querySelector('[data-sc]');
-            var tmEl = box.querySelector('[data-tm]');
-            var bsEl = box.querySelector('[data-bs]');
-            var goEl = box.querySelector('[data-go]');
-            var arena = box.querySelector('[data-arena]');
-            var msgEl = box.querySelector('[data-msg]');
+            var btns = box.querySelector('[data-btns]');
+            var info = box.querySelector('[data-info]');
+            var cv = box.querySelector('[data-cv]');
+            var ctx = cv.getContext('2d');
+            var parts = [];
+            var raf = null;
+            var W = 0, H = 0, DPR = 1;
 
-            var score = 0, timeLeft = 30;
-            var running = false;
-            var spawnTimer = null, tickTimer = null, timeouts = [];
-
-            function spawn() {
-                if (!running) return;
-                var w = arena.clientWidth, h = arena.clientHeight;
-                var el = document.createElement('span');
-                el.className = 'nb-nian-mob';
-                el.textContent = '👹';
-                var x = Math.random() * Math.max(0, w - 56);
-                var y = Math.random() * Math.max(0, h - 56);
-                el.style.left = x + 'px';
-                el.style.top = y + 'px';
-                el.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    if (!running) return;
-                    score += 1;
-                    scEl.textContent = score;
-                    el.classList.add('hit');
-                    timeouts.push(setTimeout(function () { el.remove(); }, 320));
-                });
-                arena.appendChild(el);
-                timeouts.push(setTimeout(function () { el.remove(); }, 1100));
+            function resize() {
+                var r = cv.getBoundingClientRect();
+                if (!r.width || !r.height) return;
+                DPR = window.devicePixelRatio || 1;
+                W = r.width; H = r.height;
+                cv.width = Math.round(W * DPR);
+                cv.height = Math.round(H * DPR);
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
             }
 
-            function stop(text) {
-                running = false;
-                clearInterval(spawnTimer); clearInterval(tickTimer);
-                spawnTimer = tickTimer = null;
-                if (score > best) {
-                    best = score;
-                    bsEl.textContent = best;
-                    try { localStorage.setItem(KEY, String(best)); } catch (e) {}
-                    msgEl.textContent = text + ' 新纪录！';
-                } else {
-                    msgEl.textContent = text;
+            function frame() {
+                ctx.clearRect(0, 0, W, H);
+                ctx.globalCompositeOperation = 'lighter';
+                for (var i = 0; i < parts.length; i++) {
+                    var p = parts[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.035;
+                    p.vx *= 0.992;
+                    p.vy *= 0.992;
+                    p.life -= 0.014;
+                    if (p.life <= 0) continue;
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2.2 * p.life + 0.6, 0, Math.PI * 2);
+                    ctx.fill();
                 }
-                box.querySelectorAll('.nb-nian-mob').forEach(function (n) { n.remove(); });
-                goEl.textContent = '再来一次';
+                parts = parts.filter(function (p) { return p.life > 0; });
+                if (parts.length) {
+                    raf = requestAnimationFrame(frame);
+                } else {
+                    raf = null;
+                    ctx.globalAlpha = 1;
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.clearRect(0, 0, W, H);
+                }
             }
 
-            function start() {
-                running = true;
-                score = 0; timeLeft = 30;
-                scEl.textContent = '0';
-                tmEl.textContent = '30';
-                msgEl.textContent = '开始！点年兽 +1';
-                goEl.textContent = '进行中…';
-                spawnTimer = setInterval(spawn, 820);
-                tickTimer = setInterval(function () {
-                    timeLeft -= 1;
-                    if (tmEl) tmEl.textContent = timeLeft;
-                    if (timeLeft <= 0) stop('时间到！得分 ' + score);
-                }, 1000);
-                spawn();
+            function fire(item) {
+                resize();
+                if (!W || !H) return;
+                var x = W * (0.25 + Math.random() * 0.5);
+                var y = H * (0.3 + Math.random() * 0.25);
+                var n = 70;
+                for (var i = 0; i < n; i++) {
+                    var ang = (Math.PI * 2) * (i / n) + Math.random() * 0.3;
+                    var sp = 1.6 + Math.random() * 3.2;
+                    parts.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+                                 life: 1, color: item.color });
+                }
+                if (!raf) raf = requestAnimationFrame(frame);
+                info.textContent = item.sym + ' ' + item.name + ' —— ' + item.note;
             }
 
-            goEl.addEventListener('click', function () {
-                if (running) return;
-                start();
+            LIST.forEach(function (item) {
+                var b = document.createElement('button');
+                b.className = 'nb-fl-btn';
+                b.innerHTML = '<i class="nb-fl-dot" style="background:' + item.color + '"></i>' + item.name;
+                b.title = item.note;
+                b.addEventListener('click', function () { fire(item); });
+                btns.appendChild(b);
             });
 
+            setTimeout(function () { fire(LIST[0]); }, 300);
+            window.addEventListener('resize', resize);
+
             return function () {
-                running = false;
-                clearInterval(spawnTimer); clearInterval(tickTimer);
-                timeouts.forEach(clearTimeout);
+                if (raf) cancelAnimationFrame(raf);
+                window.removeEventListener('resize', resize);
             };
         }
     };
@@ -899,7 +901,7 @@
             head: '\uD83D\uDD8C\uFE0F \u6C34\u58A8\u5C71\u6C34 <i>\u00B7 \u9010\u7B14\u63CF\u51FA</i>',
             mount: function (box) { return INK.mount(box); }
         },
-        spring: { head: '👹 打年兽 <i>· 30 秒，点中 +1</i>', mount: function (box) { return NIAN.mount(box); } }
+        spring: { head: '🎆 焰色反应 <i>· 点金属盐，看它烧出什么颜色</i>', mount: function (box) { return FLAME_FX.mount(box); } }
     };
 
     var cleanup = null;
