@@ -2092,8 +2092,8 @@ html[theme="spring"] .spring-fireworks {
     opacity: .95;
     mix-blend-mode: screen;
 }
-html[theme="spring"] .hero > *:not(.spring-fireworks),
-html[theme="spring"] .vhero > *:not(.spring-fireworks) {
+html[theme="spring"] .hero > *:not(.spring-fireworks):not(.spring-fu):not(.spring-trim),
+html[theme="spring"] .vhero > *:not(.spring-fireworks):not(.spring-fu):not(.spring-trim) {
     position: relative;
     z-index: 1;
 }
