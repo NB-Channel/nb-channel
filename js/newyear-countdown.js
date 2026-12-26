@@ -1,28 +1,32 @@
 /* ============================================================================
- *  NB频道 · 元旦倒计时
- *  2026-12-20
+ *  NB频道 · 节日倒计时（元旦 → 春节）
+ *  2026-12-20 创建 / 2026-12-26 改成两段
  *
- *  放在首页公告栏下面，自动插入，不用改页面结构。
- *  目标时间：2027-01-01 00:00（北京时间）
+ *  放在首页数据条下面，自动插入，不用改页面结构。
  *
- *  行为：
- *    · 距元旦 > 0        → 「距 2027 元旦  12 天 03:21:45」
- *    · 元旦当天          → 「🎉 2027 元旦快乐！」
- *    · 元旦过后 1 天     → 自动隐藏（不留一条过期横幅）
+ *  阶段：
+ *    · 2027-01-01 前          → 「距 2027 元旦还有 …」
+ *    · 元旦当天（1/1）         → 「🎉 2027 元旦快乐！」
+ *    · 1/2 ~ 2/5（除夕前）     → 「🧨 距 2027 春节还有 …」
+ *    · 春节当天 ~ 正月十五      → 「🧨 2027 春节快乐！」
+ *    · 正月十六起              → 自动隐藏
  *
- *  样式全部走站点变量（--brand / --ink / --line / --card），
- *  深色主题（html.dark）自动跟着变。
+ *  春节日期 = 2027-02-06（正月初一），与 themes.css 的春节主题窗口一致。
+ *  样式走站点变量（--brand / --ink / --line / --card），深色自动跟随。
  * ========================================================================== */
 (function () {
   'use strict';
 
   var YEAR = 2027;
-  // 北京时间 2027-01-01 00:00:00
-  var TARGET = new Date(YEAR + '-01-01T00:00:00+08:00').getTime();
-  var END = TARGET + 24 * 3600 * 1000;   // 元旦过后一天就撤
+
+  // 北京时间
+  var NY      = new Date(YEAR + '-01-01T00:00:00+08:00').getTime();  // 元旦
+  var NY_END  = NY + 24 * 3600 * 1000;                              // 元旦当天结束
+  var SPRING  = new Date(YEAR + '-02-06T00:00:00+08:00').getTime();  // 春节（正月初一）
+  var SPRING_END = new Date(YEAR + '-02-21T00:00:00+08:00').getTime(); // 正月十六 0 点
 
   var now = Date.now();
-  if (now >= END) return;                 // 已经过期，什么都不做
+  if (now >= SPRING_END) return;         // 过完正月十五就不显示
 
   /* ---------- 样式 ---------- */
   var css = ''
@@ -52,7 +56,7 @@
   bar.className = 'nycd';
   bar.id = 'newYearCountdown';
   bar.innerHTML =
-    '<span class="nycd-label">🎆 距 <b>' + YEAR + '</b> 元旦还有</span>'
+    '<span class="nycd-label"></span>'
     + '<span class="nycd-nums" id="nycdNums">'
     +   '<span class="nycd-cell" id="nycdD">--</span><span class="nycd-unit">天</span>'
     +   '<span class="nycd-cell" id="nycdH">--</span><span class="nycd-unit">时</span>'
@@ -100,35 +104,52 @@
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
   function tick() {
-    var left = TARGET - Date.now();
+    var now = Date.now();
     var label = bar.querySelector('.nycd-label');
     var nums  = document.getElementById('nycdNums');
 
-    if (left <= 0) {
-      // 元旦当天：换成祝福语
-      bar.classList.add('is-done');
-      if (label) label.style.display = 'none';
-      if (nums) {
-        nums.innerHTML = '<span class="nycd-done">🎉 ' + YEAR + ' 新年快乐！</span>';
-      }
-      if (Date.now() >= END) bar.style.display = 'none';
+    /* 过完正月十五：整条撤掉 */
+    if (now >= SPRING_END && bar.parentNode) {
+      bar.parentNode.removeChild(bar);
       return;
     }
 
+    /* 阶段一：距元旦 */
+    var target = null, prefix = '', done = '', showNums = false;
+    if (now < NY) {
+      target = NY; prefix = '🎆 距 <b>' + YEAR + '</b> 元旦还有';
+    } else if (now < NY_END) {
+      done = '🎉 ' + YEAR + ' 新年快乐！';
+    } else if (now < SPRING) {
+      target = SPRING; prefix = '🧨 距 <b>' + YEAR + '</b> 春节还有';
+    } else {
+      done = '🧨 ' + YEAR + ' 春节快乐！';
+    }
+
+    if (!target) {
+      if (label) label.style.display = 'none';
+      if (nums) nums.innerHTML = '<span class="nycd-done">' + done + '</span>';
+      return;
+    }
+
+    if (label) { label.style.display = ''; label.innerHTML = prefix; }
+    var left = target - now;
     var sec = Math.floor(left / 1000);
     var d = Math.floor(sec / 86400); sec %= 86400;
     var h = Math.floor(sec / 3600);  sec %= 3600;
     var m = Math.floor(sec / 60);
-    var s = sec % 60;
+    var s2 = sec % 60;
 
-    var dEl = document.getElementById('nycdD');
-    var hEl = document.getElementById('nycdH');
-    var mEl = document.getElementById('nycdM');
-    var sEl = document.getElementById('nycdS');
-    if (dEl) dEl.textContent = pad(d);
-    if (hEl) hEl.textContent = pad(h);
-    if (mEl) mEl.textContent = pad(m);
-    if (sEl) sEl.textContent = pad(s);
+    function set(id, v) { var el = document.getElementById(id); if (el) el.textContent = pad(v); }
+    if (nums && !document.getElementById('nycdD')) {
+      /* 刚从「节日当天」切回倒计时：重建数字结构 */
+      nums.innerHTML =
+        '<span class="nycd-cell" id="nycdD">--</span><span class="nycd-unit">天</span>' +
+        '<span class="nycd-cell" id="nycdH">--</span><span class="nycd-unit">时</span>' +
+        '<span class="nycd-cell" id="nycdM">--</span><span class="nycd-unit">分</span>' +
+        '<span class="nycd-cell" id="nycdS">--</span><span class="nycd-unit">秒</span>';
+    }
+    set('nycdD', d); set('nycdH', h); set('nycdM', m); set('nycdS', s2);
   }
 
   tick();

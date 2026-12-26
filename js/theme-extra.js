@@ -174,6 +174,18 @@
         '  .nb-brush .stroke{stroke-dashoffset:0;animation:none;}',
         '  .nb-brush-seal{opacity:1;transform:scale(1) rotate(-8deg);animation:none;}',
         '}'
+        ,
+        /* ---------- 🧨 点鞭炮 ---------- */
+        '.nb-fc{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;}',
+        '.nb-fc-str{display:flex;align-items:flex-end;gap:6px;height:96px;padding:0 6px;position:relative;cursor:pointer;}',
+        '.nb-fc-item{width:14px;height:54px;border-radius:7px;background:linear-gradient(180deg,#ff5a4d,#b3131a);box-shadow:0 4px 10px -6px rgba(0,0,0,.6);transform-origin:50% 0;animation:nb-fc-sway 3.4s ease-in-out infinite;position:relative;}',
+        '.nb-fc-item:nth-child(2n){animation-delay:-1.2s;}',
+        '.nb-fc-item.boom{animation:none;opacity:0;transform:scale(.4);transition:opacity .25s,transform .25s;}',
+        '@keyframes nb-fc-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}',
+        '.nb-fc-btn{padding:8px 18px;border:none;border-radius:999px;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#ffd479,#f2a03d);color:#7a1c10;}',
+        '.nb-fc-btn:disabled{opacity:.5;cursor:default;}',
+        '.nb-fc-msg{font-size:.82rem;opacity:.8;}',
+        '@media (prefers-reduced-motion: reduce){.nb-fc-item{animation:none;}}'
     ].join('\n');
 
     /* ============================================================
@@ -772,6 +784,49 @@
     /* ============================================================
        模块表 + 挂载
        ============================================================ */
+
+    /* ============================================================
+       🧨 点鞭炮（春节）
+       ============================================================ */
+    var FIRECRACKERS = {
+        mount: function (box) {
+            var N = 10;
+            var items = '';
+            for (var i = 0; i < N; i++) items += '<i class="nb-fc-item"></i>';
+            box.innerHTML =
+                '<div class="nb-fc">' +
+                  '<div class="nb-fc-str" data-str title="点我">' + items + '</div>' +
+                  '<button class="nb-fc-btn" data-go>🧨 点燃</button>' +
+                  '<span class="nb-fc-msg" data-msg>点一下，噼里啪啦</span>' +
+                '</div>';
+            var str = box.querySelector('[data-str]');
+            var btn = box.querySelector('[data-go]');
+            var msg = box.querySelector('[data-msg]');
+            var els = Array.prototype.slice.call(box.querySelectorAll('.nb-fc-item'));
+            var timers = [];
+            var busy = false;
+
+            function boom() {
+                if (busy) return;
+                busy = true;
+                btn.disabled = true;
+                msg.textContent = '噼里啪啦…';
+                els.forEach(function (el, i) {
+                    timers.push(setTimeout(function () { el.classList.add('boom'); }, i * 70));
+                });
+                timers.push(setTimeout(function () {
+                    els.forEach(function (el) { el.classList.remove('boom'); });
+                    msg.textContent = '🎉 噼里啪啦！再点一次';
+                    btn.disabled = false;
+                    busy = false;
+                }, N * 70 + 900));
+            }
+            btn.addEventListener('click', boom);
+            str.addEventListener('click', boom);
+            return function () { timers.forEach(clearTimeout); };
+        }
+    };
+
     var MODULES = { eyecare: { head: '\uD83C\uDF19 \u756A\u8304\u949F <i>\u00B7 \u5207\u9875\u9762\u4E0D\u91CD\u7F6E</i>', mount: function (box) { box.innerHTML = '<div id="nbPomoInline"></div>'; if (window.NBPomo && window.NBPomo.rebuild) window.NBPomo.rebuild(); return null; } }, pixel: {
             head: '\uD83D\uDC7E \u50CF\u7D20\u6E38\u620F <i>\u00B7 \u8D2A\u5403\u86C7</i>',
             mount: function (box) { return SNAKE.mount(box); }
@@ -783,7 +838,9 @@
         ink: {
             head: '\uD83D\uDD8C\uFE0F \u6C34\u58A8\u5C71\u6C34 <i>\u00B7 \u9010\u7B14\u63CF\u51FA</i>',
             mount: function (box) { return INK.mount(box); }
-        } };
+        },
+        spring: { head: '🧨 点鞭炮 <i>· 点一下，噼里啪啦</i>', mount: function (box) { return FIRECRACKERS.mount(box); } }
+    };
 
     var cleanup = null;
 

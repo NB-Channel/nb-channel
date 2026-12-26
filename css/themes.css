@@ -1734,7 +1734,7 @@ html.dark    .drawer {
 
 
 /* ============================================================
-   🧧 春节主题 · 朱砂红 + 暖金（常驻，随时可选）
+   🧧 春节主题 · 朱砂红 + 暖金（限时：除夕 ~ 正月十五）
    与国庆的区别：
      · 国庆＝深酒红 + 亮金 + 庄重偏硬（直角、金线硬边）
      · 春节＝朱砂红 + 暖金 + 喜庆偏软（大圆角、灯笼、暖橙渐变）
@@ -1948,6 +1948,16 @@ html[theme="spring"] .spring-strip {
 }
 html[theme="spring"] .spring-strip.right { right: 26px; }
 html[theme="spring"] .spring-strip.left  { left: 26px; }
+
+/* 窄屏对联合拢到两侧 4px 并缩窄，避免盖住正文 */
+@media (max-width: 1400px) {
+    html[theme="spring"] .spring-strip { width: 46px; font-size: 1.15rem; letter-spacing: 6px; padding: 26px 0; }
+    html[theme="spring"] .spring-strip.right { right: 4px; }
+    html[theme="spring"] .spring-strip.left  { left: 4px; }
+}
+@media (max-width: 1080px) {
+    html[theme="spring"] .spring-couplets { display: none; }
+}
 
 
 /* ---- 灯笼的暖光池（只在夜里明显）---- */
@@ -2285,7 +2295,7 @@ html[theme="spring"] .spring-fu {
     cursor: pointer;          /* 倒贴=福到 */
     border: 3px solid rgba(255, 220, 160, .16);
     border-radius: 10px;
-    pointer-events: none;
+    pointer-events: auto;
     user-select: none;
     z-index: 2;
 }
