@@ -175,17 +175,20 @@
         '  .nb-brush-seal{opacity:1;transform:scale(1) rotate(-8deg);animation:none;}',
         '}'
         ,
-        /* ---------- 🧨 点鞭炮 ---------- */
-        '.nb-fc{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;}',
-        '.nb-fc-str{display:flex;align-items:flex-end;gap:6px;height:96px;padding:0 6px;position:relative;cursor:pointer;}',
-        '.nb-fc-item{width:14px;height:54px;border-radius:7px;background:linear-gradient(180deg,#ff5a4d,#b3131a);box-shadow:0 4px 10px -6px rgba(0,0,0,.6);transform-origin:50% 0;animation:nb-fc-sway 3.4s ease-in-out infinite;position:relative;}',
-        '.nb-fc-item:nth-child(2n){animation-delay:-1.2s;}',
-        '.nb-fc-item.boom{animation:none;opacity:0;transform:scale(.4);transition:opacity .25s,transform .25s;}',
-        '@keyframes nb-fc-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}',
-        '.nb-fc-btn{padding:8px 18px;border:none;border-radius:999px;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#ffd479,#f2a03d);color:#7a1c10;}',
-        '.nb-fc-btn:disabled{opacity:.5;cursor:default;}',
-        '.nb-fc-msg{font-size:.82rem;opacity:.8;}',
-        '@media (prefers-reduced-motion: reduce){.nb-fc-item{animation:none;}}'
+        /* ---------- 👹 打年兽 ---------- */
+        '.nb-nian{padding:16px 18px;}',
+        '.nb-nian-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:.85rem;margin-bottom:10px;}',
+        '.nb-nian-bar b{font-size:1.05rem;}',
+        '.nb-nian-go{margin-left:auto;padding:7px 18px;border-radius:999px;border:none;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#ffd479,#f2a03d);color:#7a1c10;}',
+        '.nb-nian-arena{position:relative;height:210px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,rgba(255,210,140,.10),rgba(255,120,60,.06));border:1px solid rgba(255,205,130,.35);}',
+        '.nb-nian-mob{position:absolute;font-size:44px;line-height:1;cursor:pointer;user-select:none;transition:transform .12s;animation:nb-nian-in .18s ease-out;}',
+        '.nb-nian-mob:hover{transform:scale(1.08);}',
+        '.nb-nian-mob.hit{animation:nb-nian-hit .3s forwards;}',
+        '@keyframes nb-nian-in{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}',
+        '@keyframes nb-nian-hit{to{transform:scale(1.6) translateY(-18px);opacity:0}}',
+        '.nb-nian-msg{font-size:.8rem;opacity:.85;margin-top:8px;}',
+        '@media (max-width:640px){.nb-nian{padding:14px;}.nb-nian-arena{height:170px;}.nb-nian-mob{font-size:36px;}}',
+        ''
     ].join('\n');
 
     /* ============================================================
@@ -786,44 +789,101 @@
        ============================================================ */
 
     /* ============================================================
-       🧨 点鞭炮（春节）
+       👹 打年兽（春节）—— 30 秒，点中加分，最高分记住
        ============================================================ */
-    var FIRECRACKERS = {
+    var NIAN = {
         mount: function (box) {
-            var N = 10;
-            var items = '';
-            for (var i = 0; i < N; i++) items += '<i class="nb-fc-item"></i>';
-            box.innerHTML =
-                '<div class="nb-fc">' +
-                  '<div class="nb-fc-str" data-str title="点我">' + items + '</div>' +
-                  '<button class="nb-fc-btn" data-go>🧨 点燃</button>' +
-                  '<span class="nb-fc-msg" data-msg>点一下，噼里啪啦</span>' +
-                '</div>';
-            var str = box.querySelector('[data-str]');
-            var btn = box.querySelector('[data-go]');
-            var msg = box.querySelector('[data-msg]');
-            var els = Array.prototype.slice.call(box.querySelectorAll('.nb-fc-item'));
-            var timers = [];
-            var busy = false;
+            var KEY = 'nb_nian_best';
+            var best = 0;
+            try { best = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
 
-            function boom() {
-                if (busy) return;
-                busy = true;
-                btn.disabled = true;
-                msg.textContent = '噼里啪啦…';
-                els.forEach(function (el, i) {
-                    timers.push(setTimeout(function () { el.classList.add('boom'); }, i * 70));
+            box.innerHTML =
+                '<div class="nb-nian">' +
+                  '<div class="nb-nian-bar">' +
+                    '<span>得分 <b data-sc>0</b></span>' +
+                    '<span>时间 <b data-tm>30</b>s</span>' +
+                    '<span>最高 <b data-bs>' + best + '</b></span>' +
+                    '<button class="nb-nian-go" data-go>开始</button>' +
+                  '</div>' +
+                  '<div class="nb-nian-arena" data-arena></div>' +
+                  '<div class="nb-nian-msg" data-msg>30 秒内点年兽，点中 +1</div>' +
+                '</div>';
+
+            var scEl = box.querySelector('[data-sc]');
+            var tmEl = box.querySelector('[data-tm]');
+            var bsEl = box.querySelector('[data-bs]');
+            var goEl = box.querySelector('[data-go]');
+            var arena = box.querySelector('[data-arena]');
+            var msgEl = box.querySelector('[data-msg]');
+
+            var score = 0, timeLeft = 30;
+            var running = false;
+            var spawnTimer = null, tickTimer = null, timeouts = [];
+
+            function spawn() {
+                if (!running) return;
+                var w = arena.clientWidth, h = arena.clientHeight;
+                var el = document.createElement('span');
+                el.className = 'nb-nian-mob';
+                el.textContent = '👹';
+                var x = Math.random() * Math.max(0, w - 56);
+                var y = Math.random() * Math.max(0, h - 56);
+                el.style.left = x + 'px';
+                el.style.top = y + 'px';
+                el.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (!running) return;
+                    score += 1;
+                    scEl.textContent = score;
+                    el.classList.add('hit');
+                    timeouts.push(setTimeout(function () { el.remove(); }, 320));
                 });
-                timers.push(setTimeout(function () {
-                    els.forEach(function (el) { el.classList.remove('boom'); });
-                    msg.textContent = '🎉 噼里啪啦！再点一次';
-                    btn.disabled = false;
-                    busy = false;
-                }, N * 70 + 900));
+                arena.appendChild(el);
+                timeouts.push(setTimeout(function () { el.remove(); }, 1100));
             }
-            btn.addEventListener('click', boom);
-            str.addEventListener('click', boom);
-            return function () { timers.forEach(clearTimeout); };
+
+            function stop(text) {
+                running = false;
+                clearInterval(spawnTimer); clearInterval(tickTimer);
+                spawnTimer = tickTimer = null;
+                if (score > best) {
+                    best = score;
+                    bsEl.textContent = best;
+                    try { localStorage.setItem(KEY, String(best)); } catch (e) {}
+                    msgEl.textContent = text + ' 新纪录！';
+                } else {
+                    msgEl.textContent = text;
+                }
+                box.querySelectorAll('.nb-nian-mob').forEach(function (n) { n.remove(); });
+                goEl.textContent = '再来一次';
+            }
+
+            function start() {
+                running = true;
+                score = 0; timeLeft = 30;
+                scEl.textContent = '0';
+                tmEl.textContent = '30';
+                msgEl.textContent = '开始！点年兽 +1';
+                goEl.textContent = '进行中…';
+                spawnTimer = setInterval(spawn, 820);
+                tickTimer = setInterval(function () {
+                    timeLeft -= 1;
+                    if (tmEl) tmEl.textContent = timeLeft;
+                    if (timeLeft <= 0) stop('时间到！得分 ' + score);
+                }, 1000);
+                spawn();
+            }
+
+            goEl.addEventListener('click', function () {
+                if (running) return;
+                start();
+            });
+
+            return function () {
+                running = false;
+                clearInterval(spawnTimer); clearInterval(tickTimer);
+                timeouts.forEach(clearTimeout);
+            };
         }
     };
 
@@ -839,7 +899,7 @@
             head: '\uD83D\uDD8C\uFE0F \u6C34\u58A8\u5C71\u6C34 <i>\u00B7 \u9010\u7B14\u63CF\u51FA</i>',
             mount: function (box) { return INK.mount(box); }
         },
-        spring: { head: '🧨 点鞭炮 <i>· 点一下，噼里啪啦</i>', mount: function (box) { return FIRECRACKERS.mount(box); } }
+        spring: { head: '👹 打年兽 <i>· 30 秒，点中 +1</i>', mount: function (box) { return NIAN.mount(box); } }
     };
 
     var cleanup = null;
