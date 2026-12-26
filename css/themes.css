@@ -2101,6 +2101,7 @@ html[theme="spring"] .vhero > *:not(.spring-fireworks):not(.spring-fu):not(.spri
 /* 手机上对联缩窄，避免压住视频 */
 @media (max-width: 760px) {
     html[theme="spring"] .spring-wrap { padding: 0 40px; }
+    html[theme="spring"] .spring-fu { display: none; }
     html[theme="spring"] .spring-couplet { width: 30px; font-size: .78rem; letter-spacing: 3px; padding: 10px 4px; }
     html[theme="spring"] .spring-couplet.top { display: none; }
 }
@@ -2280,8 +2281,9 @@ html[theme="spring"].dark .spring-strip::before {
 /* 倒福：贴在 hero 右下角，半透明，像贴了张福字 */
 html[theme="spring"] .spring-fu {
     position: absolute;
-    right: 6%;
-    bottom: 9%;
+    right: 5%;
+    top: 35%;
+    bottom: auto;
     width: 128px; height: 128px;
     display: flex;
     align-items: center;
